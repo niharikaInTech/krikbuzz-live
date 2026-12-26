@@ -2,7 +2,7 @@
 
 A mobile-first, real-time cricket match centre.
 
-**Live link:** _add after deployment_
+**Live link:** https://krikbuzz-live-7xue.onrender.com
 
 ## Features
 - Sign up and log in, with fan and admin roles checked on the server
