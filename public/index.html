@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krikbuzz Live</title><link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Teko:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f1;--card:#fff;--ink:#101a2b;--soft:#667085;--line:#1018281a;--accent:#0f8a5f;--gold:#f5b700;--ball:#c62f3b}
+[data-theme=dark]{--bg:#080f1d;--card:#111b2e;--ink:#eef3fb;--soft:#96a3b9;--line:#ffffff1a;--accent:#2fcf90}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:460px;margin:auto;padding:0 14px 100px;display:flex;flex-direction:column;gap:14px}
+header{margin:0 -14px;padding:12px 14px 14px;color:#fff;border-radius:0 0 28px 28px;background:radial-gradient(ellipse at 50% 120%,#1f8f5f,transparent 65%),linear-gradient(#071022,#10294a)}
+.tools{display:flex;gap:8px}.tools>*{flex:1;min-width:0;min-height:40px;font-size:14px;background:#ffffff14;border-color:#ffffff26;color:#fff}.tools option{color:#000}
+.sky{text-align:center;padding:22px 0 8px}.brand{font:700 40px/1 Teko,sans-serif;letter-spacing:1px}.brand b{color:var(--gold)}
+#teams{opacity:.8;font-size:14px;margin-top:10px}#score{font:700 88px/1.05 Teko,sans-serif}#meta{font-size:14px;color:#b9cbe4}
+#over{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px #0000000f}
+h2{font:600 26px/1.1 Teko,sans-serif;margin:0 0 10px;letter-spacing:.5px}p{color:var(--soft);margin:0 0 12px}
+button,input,select{font:inherit;min-height:48px;border-radius:14px;border:1px solid var(--line);padding:0 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;font-weight:600}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button.link{border:0;background:none;color:var(--accent);min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+.cards li{flex-direction:column;align-items:flex-start;gap:2px}.cards strong{font:600 22px Teko,sans-serif}.cards small{color:var(--accent);font-weight:600}
+.dot{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#7b879c;color:#fff;font-size:14px;font-weight:600}
+.big{background:var(--gold);color:#111}.wkt{background:var(--ball)}
+#buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}#buckets button{height:80px}
+#buckets button[aria-pressed=true]{background:var(--accent);color:#fff}
+#msgs li,#answers li{border:0;background:var(--line);border-radius:4px 16px 16px;padding:10px 14px;margin:6px 0;width:fit-content;max-width:90%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.chips button{flex:none;min-height:40px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:0}
+#auth .row{flex-direction:column}#auth input{flex:none;width:100%}
+nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:432px;margin:auto;display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #0003}
+nav button{flex:1;border:0;padding:0;font-size:14px}nav [aria-selected=true]{background:var(--accent);color:#fff}
+#flash{position:fixed;top:30%;left:0;right:0;z-index:2;text-align:center;font:700 80px Teko,sans-serif;color:var(--gold);text-shadow:0 4px 16px #000a;pointer-events:none;opacity:0}
+#flash.on{animation:hit 1.4s}@keyframes hit{15%,80%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#flash.on{animation-duration:.01s}}
+body.gate nav,body.gate section:not(#auth,#realBox),body.gate #over,body.gate #flash,body.gate #logout,body.gate #teams,body.gate #score,body.gate #meta{display:none}
+body.gate #realBox{order:2}body.gate #note{order:1}
+dialog{width:100%;max-width:460px;height:100%;max-height:100%;border:0;padding:16px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:14px}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+body:not(.demo) #teams,body:not(.demo) #score,body:not(.demo) #meta,body:not(.demo) #over,body:not(.demo) #flash{display:none}
+body.gate .brand{font-size:52px}nav button{font-size:13px}
+@media(min-width:760px){main{max-width:920px}body.gate main{max-width:460px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}}
+.team{display:flex;align-items:center;gap:10px;width:100%}.team img{width:28px;height:28px;border-radius:50%}.team strong{margin-left:auto}
+.cards li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto;padding:0 12px}.chips button[aria-pressed=true]{background:var(--accent);color:#fff}
+dialog li{display:block}
+@media(min-width:760px){nav{max-width:720px}}
+</style></head><body><main>
+<header><div class="tools"><button id="theme">Theme</button><button id="logout">Log out</button></div>
+<div class="sky"><div class="brand">KRIKBUZZ <b>LIVE</b></div><div id="teams">Hyderabad Hawks vs Mumbai Mariners</div><div id="score">0/0</div><div id="meta" role="status">Connecting…</div></div>
+<div id="over" aria-label="This over"></div></header>
+<div id="flash" aria-live="assertive"></div>
+<section id="realBox"><h2>Live and latest</h2><ul id="real" class="cards"><li>Loading real scores…</li></ul></section>
+<section id="updBox"><h2>Live updates</h2><p>Real score changes, checked every 30 minutes.</p><ul id="updates"></ul></section>
+<section id="matchBox"><h2>All matches</h2><div class="chips" id="filters"></div><ul id="all" class="cards"></ul></section>
+<section id="feed"><h2>Demo match (simulated)</h2><button id="demoBtn">View scorecard</button><ul id="balls"><li>Waiting for the first ball.</li></ul></section>
+<section id="play" hidden><h2>Call the next over</h2><p id="hint"></p><div class="row" id="buckets"></div><h2>Leaderboard</h2><ul id="board"></ul></section>
+<section id="chat" hidden><h2>Fan chat: demo room</h2><ul id="msgs"></ul><div class="row"><input id="msg" aria-label="Message" maxlength="200"><button class="go" id="sendMsg">Send</button></div></section>
+<section id="bot" hidden><h2>Ask the demo match</h2><div class="chips" id="chips"></div><ul id="answers"><li>Try: who is the top scorer?</li></ul><div class="row"><input id="q" aria-label="Question"><button id="mic">Speak</button><button class="go" id="askBtn">Ask</button></div></section>
+<section id="auth"><h2 id="authTitle">Log in</h2><p>Follow the match, call the next over and chat with fans.</p>
+<div class="row"><input id="name" placeholder="Your name" aria-label="Name" hidden><input id="email" type="email" placeholder="Email" aria-label="Email"><input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password"><button class="go" id="submit">Log in</button><button class="link" id="swap">New here? Create an account</button></div></section>
+<p id="note" role="alert" style="color:#fff"></p></main>
+<dialog id="card" aria-label="Scorecard"><form method="dialog"><button>‹ Back</button></form><div id="cardBody"></div></dialog>
+<nav role="tablist"></nav>
+<script>
+const $ = id => document.getElementById(id);
+const store = (k,v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v));
+let token = store('token'), balls = store('balls') || [], ws, next;
+const api = async (path, body) => {
+  const r = await fetch('/api/' + path, { method:body ? 'POST' : 'GET', headers:{ Authorization:'Bearer ' + token }, body:body && JSON.stringify(body) });
+  const d = await r.json(); if (r.status === 401 && token) { token = null; localStorage.removeItem('token'); gate(); } if (!r.ok) throw Error(d.error); return d;
+};
+const act = fn => async () => { $('note').textContent = ''; try { await fn(); } catch (e) { $('note').textContent = e.message; } };
+const li = (list, text) => { const x = document.createElement('li'); x.textContent = text; $(list).append(x); return x; };
+
+document.documentElement.dataset.theme = store('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('theme').onclick = () => { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; store('theme', d.theme); };
+
+const PAGES = { home:['Home','realBox'], updates:['Updates','updBox'], matches:['Matches','matchBox'], demo:['Demo','feed','play'], chat:['Chat','chat'], ask:['Ask','bot'] };
+const IDS = ['realBox','updBox','matchBox','feed','play','chat','bot'];
+Object.entries(PAGES).forEach(([name,[label]]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.page = name;
+  b.onclick = () => location.hash = name; document.querySelector('nav').append(b); });
+function show() {
+  const name = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  IDS.forEach(id => $(id).hidden = !(token ? PAGES[name].includes(id) : id === 'realBox'));
+  document.body.classList.toggle('demo', name === 'demo');
+  document.querySelectorAll('nav button').forEach(b => b.ariaSelected = b.dataset.page === name);
+  if (token && name === 'demo') act(play)();
+  if (token && name === 'updates') loadUpdates();
+  scrollTo(0, 0);
+}
+onhashchange = show;
+async function loadUpdates() {
+  let d; try { d = await api('updates'); store('updates', d); } catch { d = store('updates'); }
+  $('updates').replaceChildren();
+  d?.updates.forEach(u => li('updates', `${new Date(u.at).toLocaleString('en-IN')}\n${u.match}\n${u.text}`).style.whiteSpace = 'pre-line');
+  if (!d?.updates.length) li('updates', 'No updates yet. They appear when a real match changes.');
+}
+
+const key = b => b.wicket ? 'W' : b.event === 'drop' ? 'D' : b.extra || b.runs;
+function render() {
+  const b = balls.at(-1); if (!b) return;
+  $('teams').textContent = (b.innings % 2 ? 'Hyderabad Hawks' : 'Mumbai Mariners') + ' batting';
+  $('over').replaceChildren(...balls.filter(x => x.innings === b.innings && x.over === b.over).map(x => {
+    const d = document.createElement('span'); d.className = 'dot' + (x.wicket ? ' wkt' : x.runs >= 4 ? ' big' : ''); d.textContent = key(x); return d; }));
+  $('score').textContent = `${b.score}/${b.wickets}`;
+  $('meta').textContent = `Innings ${b.innings}, ${b.overs} overs, run rate ${b.runRate}` + (ws?.readyState === 1 ? '' : ' (offline, saved score)');
+  $('balls').replaceChildren();
+  balls.slice(-20).reverse().forEach(x => {
+    const row = li('balls', ''), dot = document.createElement('span'), t = document.createElement('span');
+    dot.className = 'dot' + (x.wicket ? ' wkt' : x.runs >= 4 ? ' big' : ''); dot.textContent = key(x); t.textContent = x.commentary;
+    row.append(dot, t);
+  });
+}
+function flash(b) {
+  const word = b.wicket ? 'WICKET!' : b.event === 'drop' ? 'DROPPED!' : b.extra === 'nb' ? 'NO BALL' : b.runs === 6 ? 'SIX!' : b.runs === 4 ? 'FOUR!' : '';
+  if (!word) return; const f = $('flash'); f.textContent = word; f.className = ''; void f.offsetWidth; f.className = 'on'; navigator.vibrate?.(100);
+}
+async function connect() {
+  let since = balls.at(-1)?.seq || 0;
+  try { since = Math.max(since, (await api('matches')).matches[0].lastSeq - 150); } catch {}
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?matchId=demo&since=${since}`);
+  ws.onmessage = e => { const m = JSON.parse(e.data);
+    if (m.type === 'ball' && m.seq > (balls.at(-1)?.seq || 0)) { balls = [...balls, m].slice(-150); store('balls', balls); flash(m); render(); if (!$('play').hidden) act(play)(); }
+    if (m.type === 'commentary') { const b = balls.find(x => x.seq === m.seq); if (b) { b.commentary = m.text; render(); } }
+    if (m.type === 'chat') { li('msgs', `${m.name}: ${m.text}`); if ($('msgs').children.length > 50) $('msgs').firstChild.remove(); }
+    if (m.type === 'update') { loadReal(); if (location.hash === '#updates') loadUpdates(); }
+    if (m.type === 'leaderboard' && !$('play').hidden) act(play)();
+  };
+  ws.onclose = () => { render(); setTimeout(connect, 2000); };
+}
+async function play() {
+  const [h, l] = await Promise.all([api('matches/demo/hint'), api('matches/demo/leaderboard')]);
+  next = h; $('hint').textContent = `Over ${h.over}. Suggested: ${h.bucket} runs. ${h.reason}`;
+  $('board').replaceChildren(); l.leaderboard.forEach(p => li('board', `${p.name}: ${p.points}`));
+  if (!l.leaderboard.length) li('board', 'No predictions yet. Make the first call.');
+}
+['0-5','6-10','11+'].forEach(bucket => { const b = document.createElement('button'); b.textContent = bucket + ' runs';
+  b.onclick = act(async () => { await api('matches/demo/predictions', { innings:next.innings, over:next.over, bucket }); document.querySelectorAll('#buckets button').forEach(x => x.ariaPressed = x === b); $('note').textContent = 'Prediction locked in.'; });
+  $('buckets').append(b); });
+$('sendMsg').onclick = act(async () => { await api('matches/demo/chat', { text:$('msg').value }); $('msg').value = ''; });
+$('askBtn').onclick = act(async () => { const question = $('q').value; li('answers', 'You: ' + question);
+  const { answer } = await api('matches/demo/ask', { question }); li('answers', answer); });
+['Who is the top scorer?','What is the score?','Run rate?','How many sixes?'].forEach(t => { const c = document.createElement('button'); c.textContent = t;
+  c.onclick = () => { $('q').value = t; $('askBtn').click(); }; $('chips').append(c); });
+$('mic').onclick = act(() => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) throw Error('Voice is not supported in this browser');
+  const r = new R(); r.lang = 'en-IN';
+  r.onresult = e => { $('q').value = e.results[0][0].transcript; $('askBtn').click(); }; r.start(); });
+let signup = false;
+$('swap').onclick = () => { signup = !signup; $('name').hidden = !signup;
+  $('authTitle').textContent = $('submit').textContent = signup ? 'Create account' : 'Log in';
+  $('swap').textContent = signup ? 'Have an account? Log in' : 'New here? Create an account'; };
+$('submit').onclick = act(async () => {
+  const d = await api('auth/' + (signup ? 'signup' : 'login'), { email:$('email').value, password:$('pass').value, name:$('name').value });
+  store('token', token = d.token); gate(); });
+$('pass').onkeydown = e => { if (e.key === 'Enter') $('submit').click(); };
+$('logout').onclick = () => { localStorage.removeItem('token'); token = null; gate(); };
+function gate() { document.body.classList.toggle('gate', !token); $('auth').hidden = !!token; show(); loadReal(); }
+async function loadReal() {
+  try { const d = await api('real'); store('real', d); showReal(d); } catch { showReal(store('real')); }
+}
+const el = (tag, text, parent = $('cardBody')) => { const x = document.createElement(tag); x.textContent = text; parent.append(x); return x; };
+const table = (head, rows) => { const t = el('table', ''); [head, ...rows].forEach((r, i) => { const tr = el('tr', '', t); r.forEach(v => el(i ? 'td' : 'th', v ?? '-', tr)); }); };
+// Demo scorecard: worked out from the saved balls, so it also opens offline
+function demoCard() {
+  $('cardBody').replaceChildren(); el('h2', 'Demo match scorecard');
+  const now = balls.at(-1);
+  if (now) {
+    const bat = {}, bowl = {};
+    balls.filter(b => b.innings === now.innings).forEach(b => {
+      const p = bat[b.batter] ||= { out:'not out', r:0, b:0, f:0, s:0 }, w = bowl[b.bowler] ||= { legal:0, r:0, w:0 };
+      p.r += b.runs; w.r += b.total;
+      if (b.extra !== 'wd') p.b++;
+      if (!b.extra) w.legal++;
+      if (b.runs === 4) p.f++;
+      if (b.runs === 6) p.s++;
+      if (b.wicket) { p.out = b.wicket; w.w++; }
+    });
+    el('p', `Innings ${now.innings}: ${now.score}/${now.wickets} in ${now.overs} overs`);
+    table(['Batter','R','B','4s','6s'], Object.entries(bat).map(([n,p]) => [`${n} (${p.out})`, p.r, p.b, p.f, p.s]));
+    table(['Bowler','O','R','W'], Object.entries(bowl).map(([n,w]) => [n, `${Math.floor(w.legal/6)}.${w.legal%6}`, w.r, w.w]));
+  } else el('p', 'No balls yet.');
+  $('card').showModal();
+}
+let filter = 'Live';
+const kind = m => !m.started ? 'Upcoming' : m.ended ? 'Results' : 'Live';
+function matchCard(list, m) {
+  const row = li(list, ''), add = (tag, text) => el(tag, text, row);
+  add('small', kind(m)); add('span', m.name);
+  (m.teams || []).forEach(team => {
+    const line = el('div', '', row), t = (m.info || []).find(x => x.name === team), score = m.score.find(x => x.toLowerCase().startsWith(team.toLowerCase() + ' inning'));
+    line.className = 'team';
+    if (t?.img) { const img = el('img', '', line); img.src = t.img; img.alt = ''; }
+    el('span', t?.shortname || team, line); el('strong', score ? score.split(': ')[1] : '', line);
+  });
+  add('small', m.status);
+  if (!m.started) return;
+  row.tabIndex = 0; row.role = 'button'; row.style.cursor = 'pointer';
+  row.onclick = () => token && openMatch(m); row.onkeydown = e => { if (e.key === 'Enter') row.click(); };
+}
+function showReal(d) {
+  if (!d) return;
+  $('real').replaceChildren(); $('all').replaceChildren();
+  const live = d.matches.filter(m => kind(m) === 'Live');
+  (live.length ? live : d.matches.slice(0,4)).forEach(m => matchCard('real', m));
+  d.matches.filter(m => kind(m) === filter).forEach(m => matchCard('all', m));
+  if (!$('all').children.length) li('all', `No ${filter.toLowerCase()} matches in the latest data.`);
+  if (d.error) li('real', d.error);
+}
+['Live','Upcoming','Results'].forEach(f => { const b = document.createElement('button'); b.textContent = f;
+  b.onclick = () => { filter = f; showReal(store('real')); }; $('filters').append(b); });
+$('demoBtn').onclick = demoCard;
+gate(); setInterval(() => loadReal(), 5*60000);
+navigator.serviceWorker?.register('/sw.js');
+render(); connect();
+</script><script src="/explore.js"></script></body></html>
