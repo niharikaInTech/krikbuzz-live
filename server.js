@@ -45,7 +45,6 @@ const numbers = s => s.match(/\d+/g) || [];
 // ---- match simulator
 const TEAMS = [['Rohan','Arjun','Vikram','Imran','Kabir','Dev','Sameer','Nikhil','Farhan','Joseph','Harpreet'],
                ['Aditya','Karthik','Manish','Zaid','Pranav','Suresh','Gurjit','Ravi','Ankit','Yusuf','Tejas']];
-const rows = () => all('SELECT data FROM balls ORDER BY seq').map(r => JSON.parse(r.data));
 const after = since => all('SELECT data FROM balls WHERE seq>? ORDER BY seq', since).map(r => JSON.parse(r.data));
 const last = () => { const r = one('SELECT data FROM balls ORDER BY seq DESC LIMIT 1'); return r && JSON.parse(r.data); };
 const clients = new Set();
@@ -88,7 +87,7 @@ async function commentate(b) {
   send({ type:'commentary', seq:b.seq, text });
 }
 function settle(innings, over) {
-  const total = rows().filter(b => b.innings === innings && b.over === over).reduce((n,b) => n+b.total, 0);
+  const total = after(last().seq - 200).filter(b => b.innings === innings && b.over === over).reduce((n,b) => n+b.total, 0);
   for (const p of all('SELECT * FROM preds WHERE innings=? AND over=?', innings, over))
     run('UPDATE preds SET points=? WHERE user=? AND innings=? AND over=?', points(p.bucket,total), p.user, innings, over);
   send({ type:'leaderboard' });
@@ -106,7 +105,7 @@ async function ask(q) {
   const l = last(); if (!l) return 'No balls bowled yet.';
   let k = Object.keys(INTENTS).find(i => INTENTS[i].test(q.toLowerCase()));
   k ||= await llm(`Classify this cricket question (any language) as exactly one of: ${Object.keys(INTENTS)}, none. Reply with that word only.`, q);
-  const bs = rows().filter(b => b.innings === l.innings);
+  const bs = after(l.seq - 200).filter(b => b.innings === l.innings);
   const best = (key, val) => { const t = {}; for (const b of bs) t[b[key]] = (t[b[key]]||0) + val(b); return Object.entries(t).sort((a,b) => b[1]-a[1])[0]; };
   if (k === 'score') return `${l.score}/${l.wickets} after ${l.overs} overs.`;
   if (k === 'rate') return `Run rate is ${l.runRate}.`;
